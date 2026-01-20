@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Twitter - CRUD</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #1DA1F2; }
+        form { margin-bottom: 20px; }
+        input, button { padding: 10px; margin: 5px; }
+        button { background-color: #1DA1F2; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0d95e8; }
+        ul { list-style: none; padding: 0; }
+        li { background: #f4f4f4; padding: 10px; margin: 5px 0; border-radius: 5px; }
+        .actions { margin-top: 10px; }
+        .actions button { margin-right: 10px; padding: 5px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>Mini Twitter - CRUD</h1>
+    <p>Usuário atual: Teodoro</p>
+    
+    <!-- Formulário para criar post -->
+    <h2>Criar Post</h2>
+    <form id="formCriarPost">
+        <input type="text" id="conteudoPost" placeholder="Digite o conteúdo do post" required>
+        <button type="submit">Criar Post</button>
+    </form>
+    
+    <!-- Lista de posts -->
+    <h2>Posts</h2>
+    <ul id="listaPosts"></ul>
+    
+    <script>
+        // [CRUD] JavaScript BÁSICO (integrado ao front-end)
+        const miniTwitter = {
+            usuarios: [
+                {
+                    username: 'Teodoro',
+                }
+            ],
+            posts: [
+                {
+                    id: 1,
+                    owner: 'Teodoro',
+                    content: 'Meu primeiro tweet'
+                }
+            ],
+        };
+        
+        // CREATE
+        function criaPost(dados) {
+            miniTwitter.posts.push({
+                id: miniTwitter.posts.length + 1,
+                owner: dados.owner,
+                content: dados.content
+            });
+        }
+        
+        // READ
+        function pegaPosts() {
+            return miniTwitter.posts;
+        }
+        
+        // UPDATE
+        function atualizaContentDoPost(id, novoConteudo) {
+            const postQueVaiSerAtualizado = pegaPosts().find((post) => {
+                return post.id === id;
+            });
+            if (postQueVaiSerAtualizado) {
+                postQueVaiSerAtualizado.content = novoConteudo;
+            }
+        }
+        
+        // DELETE
+        function apagaPost(id) {
+            const listaDePostsAtualizada = pegaPosts().filter((postAtual) => {
+                return postAtual.id !== id;
+            });
+            miniTwitter.posts = listaDePostsAtualizada;
+        }
+        
+        // Funções do front-end
+        function renderizarPosts() {
+            const lista = document.getElementById('listaPosts');
+            lista.innerHTML = '';
+            pegaPosts().forEach(post => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <strong>${post.owner}:</strong> ${post.content}
+                    <div class="actions">
+                        <button onclick="editarPost(${post.id})">Editar</button>
+                        <button onclick="deletarPost(${post.id})">Deletar</button>
+                    </div>
+                `;
+                lista.appendChild(li);
+            });
+        }
+        
+        function editarPost(id) {
+            const novoConteudo = prompt('Digite o novo conteúdo:');
+            if (novoConteudo) {
+                atualizaContentDoPost(id, novoConteudo);
+                renderizarPosts();
+            }
+        }
+        
+        function deletarPost(id) {
+            if (confirm('Tem certeza que deseja deletar este post?')) {
+                apagaPost(id);
+                renderizarPosts();
+            }
+        }
+        
+        // Evento para criar post
+        document.getElementById('formCriarPost').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const conteudo = document.getElementById('conteudoPost').value;
+            criaPost({ owner: 'Teodoro', content: conteudo });
+            document.getElementById('conteudoPost').value = '';
+            renderizarPosts();
+        });
+        
+        // Inicializar
+        renderizarPosts();
+    </script>
+</body>
+</html>
